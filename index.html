@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox Redeem Center V2</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101216;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ height:65px;
+ background:#191c23;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 18px;
+ border-bottom:1px solid #30343d;
+ position:sticky;
+ top:0;
+ z-index:10;
+}
+.logo{font-size:23px;font-weight:900}
+.logo span{color:#00a2ff}
+.user-mini{
+ color:#bbb;
+ font-size:12px;
+}
+nav{
+ display:flex;
+ overflow-x:auto;
+ background:#191c23;
+ border-bottom:1px solid #333;
+}
+nav button{
+ background:none;
+ color:#aaa;
+ padding:17px 20px;
+ border-radius:0;
+ white-space:nowrap;
+ width:auto;
+ border-bottom:3px solid transparent;
+}
+nav button.active{
+ color:#00a2ff;
+ border-bottom-color:#00a2ff;
+}
+button{
+ border:0;
+ border-radius:9px;
+ padding:14px;
+ background:#00a2ff;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:active{transform:scale(.98)}
+.container{
+ max-width:650px;
+ margin:25px auto;
+ padding:15px;
+}
+.page{display:none}
+.page.active{display:block}
+.hero{text-align:center;padding:20px 10px}
+.roblox-icon{
+ width:85px;height:85px;
+ margin:auto;
+ background:white;
+ color:#111;
+ display:grid;
+ place-items:center;
+ font-size:55px;
+ font-weight:900;
+ border-radius:17px;
+ transform:rotate(-10deg);
+}
+h1{font-size:27px;margin:25px 0 10px}
+.subtitle{
+ color:#9da4b1;
+ font-size:13px;
+ line-height:1.7;
+}
+.card{
+ background:#1b1f28;
+ border:1px solid #343a46;
+ border-radius:14px;
+ padding:20px;
+ margin-bottom:17px;
+}
+.card h2{font-size:18px;margin-top:0}
+input{
+ width:100%;
+ padding:15px;
+ margin:9px 0 15px;
+ border:1px solid #454c59;
+ background:#11141a;
+ border-radius:9px;
+ color:white;
+ font-size:15px;
+ outline:none;
+}
+input:focus{border-color:#00a2ff}
+.full{width:100%}
+.secondary{background:#343b48}
+.danger{background:#8b3039}
+.balance{
+ background:#262c38;
+ padding:18px;
+ border-radius:10px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-top:15px;
+}
+.balance strong{
+ color:#00a2ff;
+ font-size:23px;
+}
+.message{
+ display:none;
+ padding:13px;
+ margin-top:12px;
+ border-radius:8px;
+ font-size:13px;
+ line-height:1.5;
+}
+.success{background:#16402d;color:#76edaa}
+.error{background:#491f29;color:#ff9ba5}
+.profile{
+ text-align:center;
+ padding:25px;
+}
+.avatar{
+ width:100px;height:100px;
+ background:#303b50;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ font-size:50px;
+ margin:0 auto 15px;
+}
+.profile h2{margin:10px 0}
+.history-item{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ padding:13px;
+ background:#282e39;
+ border-radius:9px;
+ margin-top:10px;
+ font-size:13px;
+}
+.history-item small{
+ display:block;
+ color:#aaa;
+ margin-top:6px;
+}
+footer{
+ text-align:center;
+ padding:30px;
+ color:#777;
+ font-size:12px;
+}
+.loader{
+ display:inline-block;
+ width:15px;height:15px;
+ border:2px solid #ffffff55;
+ border-top-color:white;
+ border-radius:50%;
+ animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">ROBLOX<span>.</span></div>
+ <div class="user-mini" id="headerUser">GUEST</div>
+</header>
+
+<nav>
+ <button class="active" onclick="showTab('home',this)">HOME</button>
+ <button onclick="showTab('login',this)">LOGIN</button>
+ <button onclick="showTab('redeem',this)">REDEEM</button>
+ <button onclick="showTab('history',this)">HISTORY</button>
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+<section class="page active" id="home">
+ <div class="hero">
+  <div class="roblox-icon">R</div>
+  <h1>Roblox Redeem Center</h1>
+  <p class="subtitle">
+   Welcome to Roblox Redeem Center.
+   Masukkan kode demo dan coba fitur redeem.
+  </p>
+ </div>
+
+ <div class="card">
+  <h2>👤 Account Status</h2>
+  <p id="homeStatus" class="subtitle">Belum login.</p>
+  <button class="full" onclick="showTab('login',navButtons[1])">
+   LOGIN ACCOUNT
+  </button>
+ </div>
+
+ <div class="card">
+  <h2>💎 Robux Balance</h2>
+  <div class="balance">
+   <span>Demo Balance</span>
+   <strong id="homeBalance">0 R$</strong>
+  </div>
+ </div>
+</section>
+
+<!-- LOGIN -->
+<section class="page" id="login">
+ <div class="hero">
+  <h1>LOGIN</h1>
+  <p class="subtitle">
+   Login demo untuk mencoba tampilan akun.
+   Tidak terhubung dengan akun Roblox asli.
+  </p>
+ </div>
+
+ <div class="card" id="loginForm">
+  <h2>👤 Login Demo</h2>
+
+  <label>Username demo</label>
+  <input id="username" type="text"
+   placeholder="Masukkan username demo"
+   maxlength="20">
+
+  <button class="full" onclick="loginDemo()">
+   LOGIN
+  </button>
+
+  <div id="loginMessage" class="message"></div>
+ </div>
+
+ <div class="card profile" id="profileCard" style="display:none">
+  <div class="avatar">👤</div>
+  <h2 id="profileName">Username</h2>
+  <p class="subtitle">DEMO ACCOUNT</p>
+  <div class="balance">
+   <span>Robux simulasi</span>
+   <strong id="profileBalance">0 R$</strong>
+  </div>
+  <br>
+  <button class="full danger" onclick="logoutDemo()">
+   LOGOUT
+  </button>
+ </div>
+</section>
+
+<!-- REDEEM -->
+<section class="page" id="redeem">
+ <div class="hero">
+  <h1>🎁 REDEEM CODE</h1>
+  <p class="subtitle">
+   Masukkan kode demo untuk menambahkan saldo simulasi.
+  </p>
+ </div>
+
+ <div class="card">
+  <h2>Enter Your Code</h2>
+  <input id="code" type="text"
+   placeholder="ENTER CODE"
+   maxlength="40">
+
+  <button class="full" id="redeemButton"
+   onclick="redeemCode()">REDEEM NOW</button>
+
+  <div id="redeemMessage" class="message"></div>
+ </div>
+
+ <div class="card">
+  <h2>💎 Your Balance</h2>
+  <div class="balance">
+   <span>Demo Robux</span>
+   <strong id="redeemBalance">0 R$</strong>
+  </div>
+ </div>
+</section>
+
+<!-- HISTORY -->
+<section class="page" id="history">
+ <div class="hero">
+  <h1>📜 HISTORY</h1>
+  <p class="subtitle">Riwayat kode redeem demo kamu.</p>
+ </div>
+
+ <div class="card">
+  <div id="historyList">
+   <p class="subtitle">Belum ada riwayat.</p>
+  </div>
+  <button class="full danger" onclick="clearHistory()">
+   RESET HISTORY & BALANCE
+  </button>
+ </div>
+</section>
+
+</div>
+
+<footer>
+ ROBLOX REDEEM CENTER V2<br>
+ Fan-made demo · Not affiliated with Roblox
+</footer>
+
+<script>
+let currentUser=null;
+let balance=0;
+let history=[];
+
+const navButtons=document.querySelectorAll("nav button");
+
+const codes={
+ "DEMO100":100,
+ "DEMO250":250,
+ "DEMO500":500,
+ "DEMO1000":1000
+};
+
+function showTab(id,button){
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.remove("active");
+ });
+
+ document.getElementById(id).classList.add("active");
+
+ navButtons.forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+}
+
+function loginDemo(){
+ const username=document.getElementById("username")
+  .value.trim();
+
+ const msg=document.getElementById("loginMessage");
+
+ if(username.length<3){
+  msg.style.display="block";
+  msg.className="message error";
+  msg.textContent="Username minimal 3 karakter.";
+  return;
+ }
+
+ if(!/^[a-zA-Z0-9_]+$/.test(username)){
+  msg.style.display="block";
+  msg.className="message error";
+  msg.textContent="Gunakan huruf, angka, dan underscore saja.";
+  return;
+ }
+
+ currentUser=username;
+
+ document.getElementById("loginForm").style.display="none";
+ document.getElementById("profileCard").style.display="block";
+
+ document.getElementById("profileName").textContent=username;
+ document.getElementById("headerUser").textContent=username;
+ document.getElementById("homeStatus").textContent=
+  "Login sebagai "+username;
+
+ updateBalance();
+}
+
+function logoutDemo(){
+ currentUser=null;
+
+ document.getElementById("loginForm").style.display="block";
+ document.getElementById("profileCard").style.display="none";
+ document.getElementById("headerUser").textContent="GUEST";
+ document.getElementById("homeStatus").textContent="Belum login.";
+
+ document.getElementById("username").value="";
+ showTab("home",navButtons[0]);
+}
+
+function redeemCode(){
+ const code=document.getElementById("code")
+  .value.trim().toUpperCase();
+
+ const msg=document.getElementById("redeemMessage");
+ const btn=document.getElementById("redeemButton");
+
+ if(!currentUser){
+  showMessage(msg,"Silakan login demo terlebih dahulu.","error");
+  return;
+ }
+
+ if(!code){
+  showMessage(msg,"Masukkan kode terlebih dahulu.","error");
+  return;
+ }
+
+ if(history.some(x=>x.code===code)){
+  showMessage(msg,"Kode sudah pernah digunakan.","error");
+  return;
+ }
+
+ btn.disabled=true;
+ btn.innerHTML='<span class="loader"></span> PROCESSING';
+
+ setTimeout(()=>{
+  btn.disabled=false;
+  btn.textContent="REDEEM NOW";
+
+  if(codes[code]){
+   const amount=codes[code];
+   balance+=amount;
+
+   history.unshift({
+    code:code,
+    amount:amount,
+    user:currentUser,
+    date:new Date().toLocaleString("id-ID")
+   });
+
+   updateBalance();
+   updateHistory();
+
+   showMessage(msg,
+    "Berhasil! +"+amount+" Robux simulasi ditambahkan.",
+    "success");
+
+   document.getElementById("code").value="";
+  }else{
+   showMessage(msg,"Kode tidak valid.","error");
+  }
+ },1200);
+}
+
+function showMessage(element,text,type){
+ element.style.display="block";
+ element.className="message "+type;
+ element.textContent=text;
+}
+
+function updateBalance(){
+ const value=balance.toLocaleString("id-ID")+" R$";
+
+ document.getElementById("homeBalance").textContent=value;
+ document.getElementById("redeemBalance").textContent=value;
+ document.getElementById("profileBalance").textContent=value;
+}
+
+function updateHistory(){
+ const box=document.getElementById("historyList");
+ box.innerHTML="";
+
+ if(history.length===0){
+  box.innerHTML='<p class="subtitle">Belum ada riwayat.</p>';
+  return;
+ }
+
+ history.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="history-item";
+
+  const left=document.createElement("div");
+  const name=document.createElement("b");
+  name.textContent=item.code;
+
+  const date=document.createElement("small");
+  date.textContent=item.user+" • "+item.date;
+
+  left.append(name,date);
+
+  const right=document.createElement("b");
+  right.style.color="#00a2ff";
+  right.textContent="+"+item.amount+" R$";
+
+  div.append(left,right);
+  box.appendChild(div);
+ });
+}
+
+function clearHistory(){
+ if(confirm("Reset semua saldo dan riwayat demo?")){
+  history=[];
+  balance=0;
+
+  updateBalance();
+  updateHistory();
+
+  document.getElementById("redeemMessage").style.display="none";
+ }
+}
+</script>
+
+</body>
+</html>
